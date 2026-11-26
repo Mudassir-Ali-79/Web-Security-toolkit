@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web Security & URL Inspector</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+    .container { max-width: 600px; width: 100%; background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 2rem; }
+    .badge { display: inline-block; background: #0284c7; color: #fff; font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.7rem; border-radius: 999px; margin-bottom: 0.6rem; }
+    h1 { font-size: 1.5rem; margin-bottom: 0.35rem; }
+    .subtitle { color: #94a3b8; font-size: 0.9rem; margin-bottom: 1.5rem; }
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid #334155; padding-bottom: 0.75rem; flex-wrap: wrap; }
+    .tab-btn { background: #0f172a; color: #94a3b8; border: 1px solid #334155; padding: 0.55rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+    .tab-btn.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .input-row { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+    input { flex: 1; padding: 0.8rem 1rem; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 0.95rem; }
+    .action-btn { background: #38bdf8; color: #0f172a; border: none; padding: 0.8rem 1.2rem; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .meter-bg { width: 100%; height: 8px; background: #0f172a; border-radius: 999px; overflow: hidden; margin-bottom: 0.5rem; }
+    .meter-fill { height: 100%; width: 0%; background: #ef4444; transition: width 0.2s; }
+    .status { font-size: 0.88rem; font-weight: 600; margin-bottom: 1rem; color: #cbd5e1; }
+    ul { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+    li { font-size: 0.88rem; color: #94a3b8; background: #0f172a; padding: 0.6rem 0.85rem; border-radius: 6px; border: 1px solid #334155; }
+    li.valid { color: #4ade80; border-color: #166534; }
+    .result-box { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 1rem; font-size: 0.88rem; line-height: 1.6; color: #cbd5e1; white-space: pre-wrap; }
+    .footer-note { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #334155; font-size: 0.8rem; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <span class="badge">Frontend Security & Network Toolkit</span>
+    <h1>Web Security & URL Inspector</h1>
+    <p class="subtitle">Client-side security utilities built with HTML, CSS, and safe DOM JavaScript.</p>
+
+    <div class="tabs">
+      <button type="button" id="btn1" class="tab-btn active" onclick="openTab('pwdPanel', 'btn1')">1. Password Hygiene</button>
+      <button type="button" id="btn2" class="tab-btn" onclick="openTab('urlPanel', 'btn2')">2. URL Risk Inspector</button>
+      <button type="button" id="btn3" class="tab-btn" onclick="openTab('apiPanel', 'btn3')">3. Network & JSON Check</button>
+    </div>
+
+    <!-- PANEL 1 -->
+    <div id="pwdPanel" class="panel active">
+      <div class="input-row">
+        <input type="password" id="pwdInput" placeholder="Type a password here..." oninput="checkPassword()" />
+        <button type="button" id="toggleBtn" class="action-btn" onclick="togglePassword()">Show</button>
+      </div>
+      <div class="meter-bg"><div id="meterFill" class="meter-fill"></div></div>
+      <p id="pwdStatus" class="status">Audit Status: Waiting for input</p>
+      <ul>
+        <li id="rLen">❌ Minimum 12 characters</li>
+        <li id="rUpper">❌ Contains uppercase letter (A-Z)</li>
+        <li id="rLower">❌ Contains lowercase letter (a-z)</li>
+        <li id="rNum">❌ Contains a number (0-9)</li>
+        <li id="rSym">❌ Contains a symbol (!@#$%^&*)</li>
+      </ul>
+    </div>
+
+    <!-- PANEL 2 -->
+    <div id="urlPanel" class="panel">
+      <div class="input-row">
+        <input type="text" id="urlInput" placeholder="Paste URL (e.g. http://bank-login.com@evil.com)" />
+        <button type="button" class="action-btn" onclick="checkUrl()">Inspect</button>
+      </div>
+      <div id="urlResult" class="result-box">Paste any link above and click Inspect to check for phishing signs.</div>
+    </div>
+
+    <!-- PANEL 3 -->
+    <div id="apiPanel" class="panel">
+      <button type="button" class="action-btn" style="width: 100%; margin-bottom: 1rem;" onclick="fetchNetworkInfo()">
+        Fetch Public IP via REST API (JSON)
+      </button>
+      <div id="apiResult" class="result-box">Click the button above to test a live REST API GET request.</div>
+    </div>
+
+    <div class="footer-note">
+      <strong>Security Note:</strong> Uses <code>.textContent</code> instead of <code>.innerHTML</code> to prevent DOM XSS attacks.
+    </div>
+  </main>
+
+  <script>
+    function openTab(panelId, btnId) {
+      document.getElementById("pwdPanel").className = "panel";
+      document.getElementById("urlPanel").className = "panel";
+      document.getElementById("apiPanel").className = "panel";
+
+      document.getElementById("btn1").className = "tab-btn";
+      document.getElementById("btn2").className = "tab-btn";
+      document.getElementById("btn3").className = "tab-btn";
+
+      document.getElementById(panelId).className = "panel active";
+      document.getElementById(btnId).className = "tab-btn active";
+    }
+
+    function togglePassword() {
+      var box = document.getElementById("pwdInput");
+      var btn = document.getElementById("toggleBtn");
+      if (box.type === "password") {
+        box.type = "text";
+        btn.textContent = "Hide";
+      } else {
+        box.type = "password";
+        btn.textContent = "Show";
+      }
+    }
+
+    function updateItem(id, passed, text) {
+      var item = document.getElementById(id);
+      if (passed) {
+        item.textContent = "✅ " + text;
+        item.className = "valid";
+      } else {
+        item.textContent = "❌ " + text;
+        item.className = "";
+      }
+    }
+
+    function checkPassword() {
+      var val = document.getElementById("pwdInput").value;
+      var hasLen = val.length >= 12;
+      var hasUpper = /[A-Z]/.test(val);
+      var hasLower = /[a-z]/.test(val);
+      var hasNum = /[0-9]/.test(val);
+      var hasSym = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(val);
+
+      updateItem("rLen", hasLen, "Minimum 12 characters");
+      updateItem("rUpper", hasUpper, "Contains uppercase letter (A-Z)");
+      updateItem("rLower", hasLower, "Contains lowercase letter (a-z)");
+      updateItem("rNum", hasNum, "Contains a number (0-9)");
+      updateItem("rSym", hasSym, "Contains a symbol (!@#$%^&*)");
+
+      var score = 0;
+      if (hasLen) score++;
+      if (hasUpper) score++;
+      if (hasLower) score++;
+      if (hasNum) score++;
+      if (hasSym) score++;
+
+      var bar = document.getElementById("meterFill");
+      var status = document.getElementById("pwdStatus");
+
+      if (val.length === 0) {
+        bar.style.width = "0%";
+        status.textContent = "Audit Status: Waiting for input";
+      } else if (score <= 2) {
+        bar.style.width = "30%";
+        bar.style.background = "#ef4444";
+        status.textContent = "Audit Status: Weak";
+      } else if (score <= 4) {
+        bar.style.width = "70%";
+        bar.style.background = "#f59e0b";
+        status.textContent = "Audit Status: Moderate";
+      } else {
+        bar.style.width = "100%";
+        bar.style.background = "#22c55e";
+        status.textContent = "Audit Status: Strong & Hardened";
+      }
+    }
+
+    function checkUrl() {
+      var raw = document.getElementById("urlInput").value.trim();
+      var box = document.getElementById("urlResult");
+      if (!raw) {
+        box.textContent = "Please enter a URL first.";
+        return;
+      }
+      try {
+        var fullUrl = raw.indexOf("http") === 0 ? raw : "https://" + raw;
+        var parsed = new URL(fullUrl);
+        var warnings = "";
+
+        if (parsed.protocol === "http:") {
+          warnings += "\n⚠️ Insecure HTTP protocol (no encryption).";
+        }
+        if (raw.indexOf("@") !== -1) {
+          warnings += "\n⚠️ Contains '@' symbol (common phishing redirect trick).";
+        }
+        if (parsed.hostname.split(".").length > 3) {
+          warnings += "\n⚠️ Multiple subdomains detected — verify root domain.";
+        }
+
+        var report = "Protocol: " + parsed.protocol + "\nDomain: " + parsed.hostname + "\nPath: " + parsed.pathname;
+        if (warnings === "") {
+          box.textContent = report + "\n\n✅ No obvious phishing red flags found.";
+        } else {
+          box.textContent = report + "\n\nSecurity Warnings:" + warnings;
+        }
+      } catch (e) {
+        box.textContent = "❌ Invalid URL format.";
+      }
+    }
+
+    async function fetchNetworkInfo() {
+      var box = document.getElementById("apiResult");
+      box.textContent = "Fetching JSON from REST API...";
+      try {
+        var res = await fetch("https://ipify.org");
+        var data = await res.json();
+        box.textContent = "Status: " + res.status + " OK\nJSON Response:\n" + JSON.stringify(data, null, 2);
+      } catch (err) {
+        box.textContent = "Error: " + err.message;
+      }
+    }
+  </script>
+</body>
+</html>
