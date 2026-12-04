@@ -38,7 +38,7 @@
     <div class="tabs">
       <button type="button" id="btn1" class="tab-btn active" onclick="openTab('pwdPanel', 'btn1')">1. Password Hygiene</button>
       <button type="button" id="btn2" class="tab-btn" onclick="openTab('urlPanel', 'btn2')">2. URL Risk Inspector</button>
-      <button type="button" id="btn3" class="tab-btn" onclick="openTab('apiPanel', 'btn3')">3. Network & JSON Check</button>
+     
     </div>
 
     <!-- PANEL 1 -->
@@ -67,28 +67,18 @@
       <div id="urlResult" class="result-box">Paste any link above and click Inspect to check for phishing signs.</div>
     </div>
 
-    <!-- PANEL 3 -->
-    <div id="apiPanel" class="panel">
-      <button type="button" class="action-btn" style="width: 100%; margin-bottom: 1rem;" onclick="fetchNetworkInfo()">
-        Fetch Public IP via REST API (JSON)
-      </button>
-      <div id="apiResult" class="result-box">Click the button above to test a live REST API GET request.</div>
-    </div>
-
-    <div class="footer-note">
-      <strong>Security Note:</strong> Uses <code>.textContent</code> instead of <code>.innerHTML</code> to prevent DOM XSS attacks.
-    </div>
+    
   </main>
 
   <script>
     function openTab(panelId, btnId) {
       document.getElementById("pwdPanel").className = "panel";
       document.getElementById("urlPanel").className = "panel";
-      document.getElementById("apiPanel").className = "panel";
+    
 
       document.getElementById("btn1").className = "tab-btn";
       document.getElementById("btn2").className = "tab-btn";
-      document.getElementById("btn3").className = "tab-btn";
+     
 
       document.getElementById(panelId).className = "panel active";
       document.getElementById(btnId).className = "tab-btn active";
@@ -192,16 +182,7 @@
       }
     }
 
-    async function fetchNetworkInfo() {
-      var box = document.getElementById("apiResult");
-      box.textContent = "Fetching JSON from REST API...";
-      try {
-                var res = await fetch("https://ipinfo.io");
-        var data = await res.json();
-        box.textContent = "Status: " + res.status + " OK\nJSON Response:\n" + JSON.stringify(data, null, 2);
-      } catch (err) {
-        box.textContent = "Error: " + err.message;
-      }
+   
     }
   </script>
 </body>
