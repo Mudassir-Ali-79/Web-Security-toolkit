@@ -196,7 +196,7 @@
       var box = document.getElementById("apiResult");
       box.textContent = "Fetching JSON from REST API...";
       try {
-        var res = await fetch("https://ipify.org");
+                var res = await fetch("https://ipinfo.io");
         var data = await res.json();
         box.textContent = "Status: " + res.status + " OK\nJSON Response:\n" + JSON.stringify(data, null, 2);
       } catch (err) {
